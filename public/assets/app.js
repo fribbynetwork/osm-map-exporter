@@ -58,7 +58,12 @@
   function previewZoom() {
     var stage = $('stage');
     var vw = stage.clientWidth * 0.9;
-    var vh = stage.clientHeight * 0.9;
+    // Il riquadro e' centrato: con formati alti (A4, A3) toccherebbe il bordo
+    // superiore e il riquadro informativo coprirebbe l'anteprima del titolo.
+    // Si lascia libera sopra e sotto l'altezza dell'HUD.
+    var hud = $('hud');
+    var reserve = hud ? hud.offsetTop + Math.max(hud.offsetHeight, 96) + 10 : 0;
+    var vh = Math.min(stage.clientHeight * 0.9, stage.clientHeight - 2 * reserve);
     if (vw <= 0 || vh <= 0) { return state.zoom; }
     var factor = Math.min(vw / state.width, vh / state.height);
     var offset = Math.min(0, Math.log(factor) / Math.LN2);

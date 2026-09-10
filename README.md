@@ -1,55 +1,105 @@
 # OSM Map Exporter
 
-Interfaccia web per esportare mappe OpenStreetMap ad alta risoluzione — fino a 8K
-e oltre — in PNG, JPEG o WebP. Si sceglie l'inquadratura trascinando la mappa, si
-imposta la dimensione dell'immagine e si genera, con un'anteprima fedele di cio'
-che verra' salvato.
+**English** · [Italiano](README.it.md)
 
-Costruita sopra [DantSu/php-osm-static-api](https://github.com/DantSu/php-osm-static-api),
-che compone l'immagine finale a partire dalle tile dei tile server.
+A web tool for exporting high-resolution OpenStreetMap images (up to 8K and beyond)
+as PNG, JPEG or WebP. Drag the map to frame the area, choose the image size, and
+generate. The on-screen preview shows exactly what will be saved, even when the
+image is far larger than your monitor.
 
-## Funzionalita
+Built on top of [DantSu/php-osm-static-api](https://github.com/DantSu/php-osm-static-api),
+which assembles the final image from map tiles.
 
-- **Anteprima dell'inquadratura reale**, anche per immagini molto piu' grandi
-  dello schermo: chiedendo un 4K su un monitor Full HD la mappa si riduce finche'
-  l'intera area da salvare non e' visibile
-- **Anteprima delle annotazioni** — barra di scala, freccia del nord, titolo,
-  marker e attribution — con lo stesso font e le stesse proporzioni del render
-- **PNG, JPEG e WebP**, con qualita' regolabile e stima del peso
-- **Qualita 2x** per stampa e schermi ad alta densita'
-- **9 stili di mappa** e 2 livelli sovrapponibili con opacita' regolabile
-- **Ricerca dei luoghi** con Nominatim, coordinate e link OSM/Google Maps incollabili
-- **Preset** da HD a 8K e A4/A3 a 300 dpi, misure libere, blocco delle proporzioni
-- **Georeferenziazione**: world file (`.pgw`/`.jgw`) e JSON per QGIS
-- **Permalink**: l'indirizzo contiene l'inquadratura e la riapre identica
-- **Cache delle tile** su disco e limite ai megapixel, per un uso rispettoso dei
-  tile server
+![Main interface: Venice framed for a Full HD export, with title, north arrow, scale bar and marker](docs/screenshots/01-interface.jpg)
+
+> The user interface is currently in Italian.
+
+## Features
+
+- **True-to-output framing preview**, even for images much larger than the screen
+- **Live annotation preview**: scale bar, north arrow, title, markers and attribution,
+  drawn with the same font and proportions as the final render
+- **PNG, JPEG and WebP**, with adjustable quality and a size estimate
+- **2x quality** for print and high-density displays
+- **9 map styles** plus 2 overlays with adjustable opacity
+- **Place search** via Nominatim; paste coordinates or OpenStreetMap / Google Maps links
+- **Presets** from HD to 8K and A4/A3 at 300 dpi, custom sizes, aspect-ratio lock
+- **Georeferencing**: world file (`.pgw`/`.jgw`) and JSON metadata for QGIS
+- **Permalinks**: the URL always holds the current framing and reopens it exactly
+- **Tile cache** and a megapixel cap, to be gentle on public tile servers
 
 ---
 
-## Requisiti
+## Screenshots
 
-- PHP 8.0 o superiore con le estensioni **gd** (con supporto WebP e FreeType),
-  **curl**, **mbstring**, **openssl**
+### Exporting larger than the screen
+
+Asking for a **4K** image on a Full HD display: the map zooms out until the whole
+export area fits, and the box in the top-left corner shows what fraction of the real
+size you are looking at. The bright frame is exactly the area that ends up in the
+file.
+
+![The same area of Venice set to 4K: the map zooms out to show the full frame](docs/screenshots/02-4k-preview.jpg)
+
+### Map styles and overlays
+
+Esri satellite imagery with the labels-and-borders overlay on top, exported as JPEG.
+
+![Rome's Colosseum on satellite imagery with a labels overlay](docs/screenshots/03-satellite.jpg)
+
+### Print sizes and annotations
+
+OpenTopoMap at A4, 300 dpi. The annotation options on the left update the preview
+immediately.
+
+![Tre Cime di Lavaredo on OpenTopoMap with the A4 300 dpi preset and annotation options](docs/screenshots/04-topographic-a4.jpg)
+
+### Generating
+
+Progress is streamed live while tiles are downloaded; once done, the preview shown
+is the saved file itself, scaled down.
+
+<table>
+  <tr>
+    <td><img src="docs/screenshots/05-progress.jpg" alt="Generation in progress with tile counter"></td>
+    <td><img src="docs/screenshots/06-result.jpg" alt="Result panel with preview and metadata"></td>
+  </tr>
+</table>
+
+### Example output
+
+A real 3840×2160 export of Florence, scaled down for this page, and a crop of the
+same file at 1:1 scale:
+
+![Florence exported at 4K, scaled down](docs/screenshots/example-florence-4k.jpg)
+
+![1:1 crop from the centre of the 4K Florence image](docs/screenshots/example-florence-detail.jpg)
+
+---
+
+## Requirements
+
+- PHP 8.0 or newer with the **gd** (with WebP and FreeType support), **curl**,
+  **mbstring** and **openssl** extensions
 - [Composer](https://getcomposer.org/)
-- Un bundle di certificati CA noto a cURL (`curl.cainfo` in `php.ini`): senza, ogni
-  download di tile fallisce con *unable to get local issuer certificate*
+- A CA certificate bundle known to cURL (`curl.cainfo` in `php.ini`); without it every
+  tile download fails with *unable to get local issuer certificate*
 
-Verifica dell'ambiente:
+Check your environment:
 
 ```bash
 php -r "var_dump(gd_info());"
 ```
 
-`WebP Support` e `FreeType Support` devono risultare `true`. Senza WebP il formato
-viene nascosto dall'interfaccia.
+`WebP Support` and `FreeType Support` must be `true`. Without WebP the format is
+simply hidden in the interface.
 
 <details>
-<summary>Installare PHP su Windows senza XAMPP</summary>
+<summary>Installing PHP on Windows without XAMPP</summary>
 
-1. Scarica lo zip *VS16/VS17 x64 Thread Safe* da <https://windows.php.net/download/>
-   ed estrailo, ad esempio in `C:\php`.
-2. Copia `php.ini-development` in `php.ini` e imposta:
+1. Download the *VS16/VS17 x64 Thread Safe* zip from <https://windows.php.net/download/>
+   and extract it, for example to `C:\php`.
+2. Copy `php.ini-development` to `php.ini` and set:
 
    ```ini
    extension_dir = "C:\php\ext"
@@ -63,19 +113,25 @@ viene nascosto dall'interfaccia.
    openssl.cafile = "C:\php\extras\ssl\cacert.pem"
    ```
 
-3. Scarica il bundle CA da <https://curl.se/ca/cacert.pem> nel percorso indicato.
+3. Download the CA bundle from <https://curl.se/ca/cacert.pem> to that path.
 
 </details>
 
-## Installazione
+## Installation
 
 ```bash
 git clone https://github.com/fribbynetwork/osm-map-exporter.git
+```
+
+```bash
 cd osm-map-exporter
+```
+
+```bash
 composer install
 ```
 
-## Avvio
+## Running
 
 Windows:
 
@@ -83,155 +139,143 @@ Windows:
 start.bat
 ```
 
-Linux e macOS:
+Linux and macOS:
 
 ```bash
 ./start.sh
 ```
 
-Poi apri <http://localhost:8080>. Se `php` non e' nel `PATH`, indica il percorso con
-la variabile `PHP_BIN` (ad esempio `set PHP_BIN=C:\php\php.exe`).
+Then open <http://localhost:8080>. If `php` is not on your `PATH`, point the
+`PHP_BIN` environment variable at it (for example `set PHP_BIN=C:\php\php.exe`).
 
-Per un'installazione su Apache o nginx, la document root e' la cartella `public/`.
+To run it under Apache or nginx, use the `public/` folder as the document root.
 
-## Configurazione
+## Configuration
 
-I valori predefiniti stanno in `config.php`. Le impostazioni personali vanno in
-un file `config.local.php`, escluso da git, che si crea a partire dall'esempio:
+Defaults live in `config.php`. Personal settings go in `config.local.php`, which is
+ignored by git; start from the example:
 
 ```bash
 cp config.local.example.php config.local.php
 ```
 
-Le voci principali:
-
-| Chiave | A cosa serve |
+| Key | Purpose |
 |---|---|
-| `user_agent` | Identifica l'app verso i tile server; se la pubblichi, mettici un contatto |
-| `provider_keys.carto` | Chiave CARTO per abilitare Positron, Dark Matter e Voyager |
-| `max_megapixels` | Limite ai pixel renderizzati (default 40 MP, l'8K) |
-| `font_path` | Font `.ttf` usato per il testo sulle immagini |
-| `ca_bundle` | Bundle CA per cURL, se `php.ini` non lo definisce |
+| `user_agent` | Identifies the app to tile servers; add a contact if you host it publicly |
+| `provider_keys.carto` | CARTO API key, enables the Positron, Dark Matter and Voyager styles |
+| `max_megapixels` | Cap on rendered pixels (default 40 MP, i.e. 8K) |
+| `font_path` | `.ttf` font used for text drawn on the images |
+| `ca_bundle` | CA bundle for cURL, if `php.ini` does not define one |
 
 ---
 
-## Come funziona l'anteprima
+## How the preview works
 
-Il punto delicato e' esportare un'immagine piu' grande della finestra del browser.
-L'app tiene distinti due livelli di zoom:
+The tricky part is exporting an image larger than the browser window, so the app
+keeps two zoom levels apart:
 
-- **zoom di export** — il livello di dettaglio dell'immagine salvata, scelto con lo
-  slider o con la rotellina;
-- **zoom di anteprima** — quello a cui la mappa viene mostrata, calcolato perche' il
-  riquadro di export entri per intero nello schermo.
+- **export zoom**: the level of detail of the saved image, set with the slider or
+  the mouse wheel;
+- **preview zoom**: the level the map is displayed at, computed so the export frame
+  fits entirely on screen.
 
-Il riquadro chiaro corrisponde ai pixel che finiranno nel file, e l'indicatore in
-alto dice a che percentuale del reale lo si sta guardando. Confrontando il riquadro
-con il bounding box dell'immagine prodotta lo scarto misurato e' di circa 1 metro in
-latitudine e 10 in longitudine su un'area di 8,6 km, dovuto agli arrotondamenti al
-pixel.
+Comparing the on-screen frame with the bounding box of the generated image, the
+measured difference is about 1 m in latitude and 10 m in longitude over an 8.6 km
+wide area, due to rounding to whole pixels.
 
-Le annotazioni vengono disegnate nel riquadro con le stesse formule di
-`src/ExportMap.php` e con lo stesso font del render; le misure combaciano con il
-risultato entro pochi punti percentuali. Poiche' a zoom ridotto le etichette della
-mappa sono quelle di un livello inferiore, l'app avvisa che il dettaglio reale sara'
-maggiore. L'anteprima mostrata a fine generazione e' il file salvato, ridotto.
+Annotations are drawn inside the frame using the same formulas as
+`src/ExportMap.php` and the same font as the render; their sizes match the output
+within a few percent. When the preview is zoomed out, map labels come from a lower
+zoom level, so the app warns that the saved image will be more detailed.
 
-## Qualita 2x
+## 2x quality
 
-Produce la stessa area con il doppio dei pixel e poi la riduce, per linee e testo
-nitidi. La strada viene scelta in automatico:
+Renders the same area with twice the pixels, then scales it down for crisp lines and
+text. The method is picked automatically:
 
-| Strada | Quando | Costo |
+| Method | When | Cost |
 |---|---|---|
-| Tile HiDPI native (`@2x`) | stili che le offrono (CARTO, con chiave) | come un render normale |
-| Supersampling (zoom+1 su tela doppia) | tutti gli altri | 4 volte le tile |
+| Native HiDPI tiles (`@2x`) | styles that offer them (CARTO, with a key) | same as a normal render |
+| Supersampling (zoom+1 on a double canvas) | all other styles | 4× the tiles |
 
-## Stili disponibili
+## Map styles
 
-OSM Standard, OSM Germania, Humanitarian OSM, CyclOSM, OpenTopoMap, Esri World
-Imagery, Esri World Topo, piu' due livelli sovrapponibili: etichette e confini Esri,
-trasporto pubblico OPNVKarte.
+OpenStreetMap Standard, OpenStreetMap Germany, Humanitarian OSM, CyclOSM,
+OpenTopoMap, Esri World Imagery and Esri World Topo, plus two overlays: Esri labels
+and borders, and OPNVKarte public transport.
 
-Gli stili CARTO compaiono solo con una chiave API configurata: senza, il loro CDN
-restituisce tile marchiate *API KEY REQUIRED*. Per verificare che i tile server
-rispondano:
+CARTO styles only appear once an API key is configured; without one their CDN
+serves tiles stamped *API KEY REQUIRED*. To check that tile servers respond:
 
 ```bash
 php bin/check-providers.php
 ```
 
-## Uso responsabile dei tile server
+## Using tile servers responsibly
 
-Un 4K richiede circa 150 tile, un 8K oltre 600, e il supersampling le quadruplica.
-I tile server di OpenStreetMap funzionano con risorse donate e la loro
-[Tile Usage Policy](https://operations.osmfoundation.org/policies/tiles/) vieta il
-download massivo. Per questo l'app:
+A 4K image needs about 150 tiles, 8K over 600, and supersampling quadruples that.
+OpenStreetMap's tile servers run on donated resources and their
+[Tile Usage Policy](https://operations.osmfoundation.org/policies/tiles/) forbids
+bulk downloading. The app therefore:
 
-- mette in **cache** ogni tile per 30 giorni: rigenerare la stessa area non tocca la rete;
-- invia uno **User-Agent identificativo**;
-- **rallenta** i download e riprova sugli errori temporanei;
-- rifiuta con un messaggio chiaro le richieste oltre il **limite di megapixel**.
+- **caches** every tile for 30 days, so re-exporting the same area never hits the network;
+- sends an **identifying User-Agent**;
+- **throttles** downloads and retries on transient errors;
+- rejects requests above the **megapixel cap** with a clear message.
 
-Per volumi importanti usa un tile server tuo o un servizio in abbonamento.
+For heavy use, run your own tile server or use a paid provider.
 
 ---
 
-## Struttura
+## Project layout
 
 ```
-config.php                 valori predefiniti
-config.local.example.php   modello per le impostazioni personali
-bootstrap.php              autoload e configurazione condivisa
+config.php                 defaults
+config.local.example.php   template for personal settings
+bootstrap.php              autoload and shared configuration
 src/
-  Providers.php            catalogo dei tile server
-  CachedTileLayer.php      cache su disco, User-Agent, throttle, tile @2x
-  ExportMap.php            attribution proporzionata, scala, nord, titolo, marker
-  ExportRequest.php        validazione e scelta della strategia di render
-  Exporter.php             codifica PNG/JPEG/WebP, anteprima, world file
-  JobProgress.php          stato di avanzamento
+  Providers.php            tile server catalogue
+  CachedTileLayer.php      disk cache, User-Agent, throttling, @2x tiles
+  ExportMap.php            scaled attribution, scale bar, north arrow, title, markers
+  ExportRequest.php        validation and render strategy
+  Exporter.php             PNG/JPEG/WebP encoding, preview, world file
+  JobProgress.php          progress state
 public/                    document root
-  index.php                interfaccia
-  render.php               generazione, con avanzamento in streaming NDJSON
-  progress.php             stato del job, per server multi-processo
-  geocode.php              proxy Nominatim con cache e throttle
-  download.php             consegna dei file generati
-  font.php                 consegna del font al browser per l'anteprima
+  index.php                user interface
+  render.php               generation, with progress streamed as NDJSON
+  progress.php             job status, for multi-process servers
+  geocode.php              Nominatim proxy with cache and throttling
+  download.php             serves generated files
+  font.php                 serves the render font to the browser preview
 resources/fonts/
-  NotoSans-Regular.ttf     font del testo sulle immagini (SIL OFL 1.1)
-  OFL.txt                  licenza del font
+  NotoSans-Regular.ttf     font for text on images (SIL OFL 1.1)
+  OFL.txt                  font licence
 bin/
-  test-render.php          render di prova da riga di comando
-  test-formats.php         confronto fra formati e strategie 2x
-  check-providers.php      verifica dei tile server
+  test-render.php          command-line test render
+  test-formats.php         compares formats and 2x strategies
+  check-providers.php      checks the tile servers
+docs/screenshots/          images used in this README
 ```
 
-`cache/` e `output/` vengono create al primo avvio; i file generati si cancellano
-dopo 7 giorni.
+`cache/` and `output/` are created on first run; generated files are deleted after
+7 days.
 
-**Avanzamento.** Il server integrato di PHP su Windows serve una richiesta alla
-volta, quindi un endpoint di polling resterebbe in coda dietro al render:
-`render.php` trasmette l'avanzamento sulla stessa risposta, riga per riga.
-Chiudendo il pannello la generazione prosegue sul server, e un indicatore in basso
-permette di riaprirlo.
+## Known limitations
 
-## Limiti noti
-
-- I tile server pubblici possono rallentare o fallire: le tile non recuperate
-  lasciano un'area trasparente (bianca nel JPEG) e vengono segnalate nel riepilogo.
-- Il rendering e' sequenziale: un 8K alla prima generazione richiede minuti.
-- Oltre i 40 MP va alzato `max_megapixels` e, quasi certamente, `memory_limit`.
+- Public tile servers can be slow or fail: missing tiles leave a transparent area
+  (white in JPEG) and are reported in the summary.
+- Rendering is sequential: a first-time 8K export takes minutes.
+- Above 40 MP you need to raise `max_megapixels` and, almost certainly, `memory_limit`.
 
 ---
 
-## Licenza
+## License
 
-OSM Map Exporter e' software libero, distribuito con licenza
-**GNU General Public License v3.0 o successive** (`GPL-3.0-or-later`): vedi
-[`LICENSE`](LICENSE).
+OSM Map Exporter is free software, released under the
+**GNU General Public License v3.0 or later** (`GPL-3.0-or-later`); see [`LICENSE`](LICENSE).
 
-Le librerie usate hanno licenze proprie, compatibili con la GPLv3, e sono elencate
-con i relativi testi in [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md). Il font
-Noto Sans incluso in `resources/fonts/` resta sotto SIL Open Font License 1.1.
-Le immagini generate contengono dati OpenStreetMap (ODbL) e tile di terzi soggette
-alle rispettive condizioni: l'attribution stampata sull'immagine va mantenuta.
+The libraries it uses have their own GPLv3-compatible licences, listed with their full
+texts in [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md). The bundled Noto Sans font
+in `resources/fonts/` remains under the SIL Open Font License 1.1. Generated images
+contain OpenStreetMap data (ODbL) and third-party tiles subject to their own terms:
+keep the attribution printed on the image.
