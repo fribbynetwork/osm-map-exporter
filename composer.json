@@ -1,0 +1,34 @@
+{
+    "name": "fribbynetwork/osm-map-exporter",
+    "description": "Web app per esportare mappe OpenStreetMap ad alta risoluzione (PNG/JPEG/WebP)",
+    "type": "project",
+    "license": "GPL-3.0-or-later",
+    "homepage": "https://github.com/fribbynetwork/osm-map-exporter",
+    "authors": [
+        {
+            "name": "MiloMix"
+        }
+    ],
+    "keywords": [
+        "openstreetmap",
+        "osm",
+        "static-map",
+        "map-export",
+        "leaflet",
+        "gd"
+    ],
+    "require": {
+        "php": ">=8.0",
+        "ext-gd": "*",
+        "ext-curl": "*",
+        "dantsu/php-osm-static-api": "^0.6.4"
+    },
+    "autoload": {
+        "psr-4": {
+            "OsmExporter\\": "src/"
+        }
+    },
+    "config": {
+        "optimize-autoloader": true
+    }
+}

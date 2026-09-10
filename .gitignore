@@ -1,0 +1,16 @@
+# Dipendenze installate da Composer
+/vendor/
+composer.phar
+
+# Dati generati a runtime (le cartelle vengono ricreate da bootstrap.php)
+/cache/
+/output/
+
+# Impostazioni personali: chiavi API, contatti
+/config.local.php
+
+# Editor e sistema
+.idea/
+.vscode/
+Thumbs.db
+.DS_Store
