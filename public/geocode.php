@@ -10,6 +10,7 @@
  */
 
 $config = require __DIR__ . '/../bootstrap.php';
+$i18n   = \OsmExporter\I18n::fromRequest();
 
 \header('Content-Type: application/json; charset=utf-8');
 
@@ -19,7 +20,7 @@ if (\mb_strlen($q) < 2) {
     exit;
 }
 
-$cacheFile = $config['paths']['geocode'] . '/' . \sha1(\mb_strtolower($q)) . '.json';
+$cacheFile = $config['paths']['geocode'] . '/' . \sha1($i18n->lang() . '|' . \mb_strtolower($q)) . '.json';
 
 if (\is_file($cacheFile) && (\time() - \filemtime($cacheFile)) < $config['geocode_cache_ttl']) {
     \header('X-Cache: hit');
@@ -50,7 +51,8 @@ $ch = \curl_init($url);
     CURLOPT_FOLLOWLOCATION => true,
     CURLOPT_TIMEOUT        => 15,
     CURLOPT_USERAGENT      => $config['user_agent'],
-    CURLOPT_HTTPHEADER     => ['Accept: application/json', 'Accept-Language: it,en'],
+    // I nomi dei luoghi arrivano nella lingua dell'interfaccia, con l'inglese come riserva.
+    CURLOPT_HTTPHEADER     => ['Accept: application/json', 'Accept-Language: ' . $i18n->lang() . ($i18n->lang() === 'en' ? '' : ',en')],
 ]);
 if (!empty($config['ca_bundle'])) {
     \curl_setopt($ch, CURLOPT_CAINFO, $config['ca_bundle']);
@@ -61,7 +63,7 @@ $code = \curl_getinfo($ch, CURLINFO_HTTP_CODE);
 
 if ($body === false || $code < 200 || $code >= 300) {
     \http_response_code(502);
-    echo \json_encode(['error' => 'Ricerca non disponibile (Nominatim ha risposto ' . $code . ').']);
+    echo \json_encode(['error' => $i18n->t('error.geocode', ['code' => $code])]);
     exit;
 }
 

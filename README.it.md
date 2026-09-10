@@ -14,6 +14,8 @@ che compone l'immagine finale a partire dalle tile della mappa.
 
 ## Cosa fa
 
+- **Interfaccia in italiano e in inglese**, con un selettore di lingua che mantiene
+  l'inquadratura corrente; alla prima visita segue la lingua del browser
 - **Anteprima fedele dell'inquadratura**, anche per immagini molto piu' grandi dello schermo
 - **Anteprima delle annotazioni** — barra di scala, freccia del nord, titolo, marker e
   attribution — con lo stesso font e le stesse proporzioni del risultato

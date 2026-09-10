@@ -37,10 +37,10 @@ class Providers
                 'maxZoom'     => 19,
                 'retina'      => false,
                 'tileSize'    => 256,
-                'group'       => 'Mappa',
+                'group'       => 'map',
             ],
             'osm-de' => [
-                'label'       => 'OpenStreetMap Germania',
+                'label'       => 'OpenStreetMap Germany',
                 'url'         => 'https://tile.openstreetmap.de/{z}/{x}/{y}.png',
                 'subdomains'  => '',
                 'attribution' => '© OpenStreetMap contributors',
@@ -49,7 +49,7 @@ class Providers
                 'maxZoom'     => 18,
                 'retina'      => false,
                 'tileSize'    => 256,
-                'group'       => 'Mappa',
+                'group'       => 'map',
             ],
             'humanitarian' => [
                 'label'       => 'Humanitarian OSM',
@@ -61,10 +61,10 @@ class Providers
                 'maxZoom'     => 20,
                 'retina'      => false,
                 'tileSize'    => 256,
-                'group'       => 'Mappa',
+                'group'       => 'map',
             ],
             'cyclosm' => [
-                'label'       => 'CyclOSM (ciclabile)',
+                'label'       => 'CyclOSM (cycling)',
                 'url'         => 'https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png',
                 'subdomains'  => 'abc',
                 'attribution' => '© OpenStreetMap contributors — CyclOSM',
@@ -73,10 +73,10 @@ class Providers
                 'maxZoom'     => 20,
                 'retina'      => false,
                 'tileSize'    => 256,
-                'group'       => 'Tematica',
+                'group'       => 'thematic',
             ],
             'opentopomap' => [
-                'label'       => 'OpenTopoMap (rilievo)',
+                'label'       => 'OpenTopoMap (terrain)',
                 'url'         => 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
                 'subdomains'  => 'abc',
                 'attribution' => 'Map data © OpenStreetMap contributors, SRTM — style OpenTopoMap (CC-BY-SA)',
@@ -85,7 +85,7 @@ class Providers
                 'maxZoom'     => 17,
                 'retina'      => false,
                 'tileSize'    => 256,
-                'group'       => 'Tematica',
+                'group'       => 'thematic',
             ],
             'esri-imagery' => [
                 'label'       => 'Esri World Imagery (satellite)',
@@ -97,7 +97,7 @@ class Providers
                 'maxZoom'     => 19,
                 'retina'      => false,
                 'tileSize'    => 256,
-                'group'       => 'Satellite',
+                'group'       => 'satellite',
             ],
             'esri-topo' => [
                 'label'       => 'Esri World Topo',
@@ -109,12 +109,12 @@ class Providers
                 'maxZoom'     => 19,
                 'retina'      => false,
                 'tileSize'    => 256,
-                'group'       => 'Satellite',
+                'group'       => 'satellite',
             ],
 
             // --- Overlay: pensati per essere sovrapposti a una mappa di base ---
             'esri-labels' => [
-                'label'       => 'Etichette e confini (Esri)',
+                'label'       => 'Esri labels and borders',
                 'url'         => 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
                 'subdomains'  => '',
                 'attribution' => 'Labels © Esri',
@@ -123,11 +123,11 @@ class Providers
                 'maxZoom'     => 19,
                 'retina'      => false,
                 'tileSize'    => 256,
-                'group'       => 'Overlay',
+                'group'       => 'overlay',
                 'overlay'     => true,
             ],
             'osm-transport' => [
-                'label'       => 'Trasporto pubblico (OPNVKarte)',
+                'label'       => 'Public transport (OPNVKarte)',
                 'url'         => 'https://tileserver.memomaps.de/tilegen/{z}/{x}/{y}.png',
                 'subdomains'  => '',
                 'attribution' => 'Map memomaps.de CC-BY-SA, map data © OpenStreetMap contributors',
@@ -136,7 +136,7 @@ class Providers
                 'maxZoom'     => 18,
                 'retina'      => false,
                 'tileSize'    => 256,
-                'group'       => 'Overlay',
+                'group'       => 'overlay',
                 'overlay'     => true,
             ],
         ];
@@ -172,12 +172,12 @@ class Providers
             'maxZoom'          => 20,
             'retina'           => true,
             'tileSize'         => 256,
-            'group'            => 'Minimale',
+            'group'            => 'minimal',
         ];
 
         return [
-            'carto-light'   => $make('Carto Positron (chiaro)', 'light_all'),
-            'carto-dark'    => $make('Carto Dark Matter (scuro)', 'dark_all'),
+            'carto-light'   => $make('Carto Positron (light)', 'light_all'),
+            'carto-dark'    => $make('Carto Dark Matter (dark)', 'dark_all'),
             'carto-voyager' => $make('Carto Voyager', 'rastertiles/voyager'),
         ];
     }

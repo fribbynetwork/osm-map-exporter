@@ -34,6 +34,7 @@ class ExportRequest
     public bool $worldFile = false;
     public float $attributionScale = 1.0;
     public string $place = '';
+    public string $lang = I18n::DEFAULT;
 
     // Derivati
     public int $renderWidth;
@@ -97,6 +98,7 @@ class ExportRequest
         $r->title            = self::cleanText($in['title'] ?? '');
         $r->subtitle         = self::cleanText($in['subtitle'] ?? '');
         $r->place            = self::cleanText($in['place'] ?? '');
+        $r->lang             = I18n::isAvailable((string) ($in['lang'] ?? '')) ? (string) $in['lang'] : I18n::DEFAULT;
         $r->attributionScale = self::clampFloat($in['attributionScale'] ?? 1.0, 0.6, 3.0);
 
         foreach ((array) ($in['markers'] ?? []) as $m) {
@@ -175,13 +177,13 @@ class ExportRequest
     {
         $mp = ($this->renderWidth * $this->renderHeight) / 1000000;
         if ($mp > $this->config['max_megapixels']) {
-            return \sprintf(
-                'Immagine troppo grande: %.1f megapixel da renderizzare (limite %.0f MP). '
-                . 'Riduci le dimensioni%s oppure alza max_megapixels in config.php.',
-                $mp,
-                $this->config['max_megapixels'],
-                $this->hiQuality ? ' o disattiva la qualita 2x (quadruplica i pixel)' : ''
-            );
+            $i18n = new I18n($this->lang);
+            $dec  = $i18n->t('number.decimal');
+            return $i18n->t('error.too_large', [
+                'mp'  => \number_format($mp, 1, $dec, ''),
+                'max' => \number_format((float) $this->config['max_megapixels'], 0, $dec, ''),
+                'hq'  => $this->hiQuality ? $i18n->t('error.too_large_hq') : '',
+            ]);
         }
         return null;
     }
@@ -196,11 +198,12 @@ class ExportRequest
 
     public function slug(): string
     {
-        $base = $this->place !== '' ? $this->place : ($this->title !== '' ? $this->title : 'mappa');
+        $fallback = (new I18n($this->lang))->t('file.default_slug');
+        $base = $this->place !== '' ? $this->place : ($this->title !== '' ? $this->title : $fallback);
         $base = \iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $base) ?: $base;
         $base = \strtolower(\preg_replace('/[^a-zA-Z0-9]+/', '-', $base));
         $base = \trim($base, '-');
-        return $base !== '' ? \substr($base, 0, 48) : 'mappa';
+        return $base !== '' ? \substr($base, 0, 48) : $fallback;
     }
 
     public function extension(): string

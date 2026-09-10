@@ -28,6 +28,7 @@ class Exporter
     public function render(ExportRequest $req, ?JobProgress $progress = null): array
     {
         $started = \microtime(true);
+        $i18n    = new I18n($req->lang);
 
         $baseLayer = new CachedTileLayer($req->provider, $this->config, $req->useRetinaTiles, $progress);
 
@@ -55,6 +56,7 @@ class Exporter
             'subtitle'         => $req->subtitle,
             'markers'          => $req->markers,
             'attributionScale' => $req->attributionScale,
+            'decimalSeparator' => $i18n->t('number.decimal'),
         ]);
 
         // Il conteggio esatto delle tile si ricava dalla griglia calcolata da
@@ -65,16 +67,16 @@ class Exporter
         $tileCount = (int) ($cols * $rows * ($overlayLayer !== null ? 2 : 1));
 
         $progress?->setTotal($tileCount);
-        $progress?->setStep('Download delle tile');
+        $progress?->setStep($i18n->t('step.tiles'));
 
         $image = $map->getImage();
 
         if ($req->renderWidth !== $req->width || $req->renderHeight !== $req->height) {
-            $progress?->setStep('Riduzione a dimensione finale');
+            $progress?->setStep($i18n->t('step.resize'));
             $image->resize($req->width, $req->height);
         }
 
-        $progress?->setStep('Codifica ' . \strtoupper($req->format));
+        $progress?->setStep($i18n->t('step.encode', ['format' => \strtoupper($req->format)]));
 
         $name = \sprintf(
             'osm_%s_z%d_%dx%d_%s',
@@ -89,7 +91,7 @@ class Exporter
 
         $this->encode($image, $req, $path);
 
-        $progress?->setStep('Anteprima');
+        $progress?->setStep($i18n->t('step.preview'));
         $previewFile = $name . '_preview.jpg';
         $preview = (clone $image)->downscaleProportion(
             $this->config['preview_max_side'],

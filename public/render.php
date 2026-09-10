@@ -12,6 +12,7 @@
 
 use OsmExporter\Exporter;
 use OsmExporter\ExportRequest;
+use OsmExporter\I18n;
 use OsmExporter\JobProgress;
 
 $config = require __DIR__ . '/../bootstrap.php';
@@ -35,13 +36,14 @@ $emit = static function (array $payload): void {
 
 $raw   = \file_get_contents('php://input');
 $input = \json_decode($raw ?: '[]', true);
+$i18n  = I18n::fromRequest(\is_array($input) && \is_string($input['lang'] ?? null) ? $input['lang'] : null);
 if (!\is_array($input)) {
-    $emit(['type' => 'error', 'message' => 'Richiesta non valida.']);
+    $emit(['type' => 'error', 'message' => $i18n->t('error.bad_request')]);
     exit;
 }
 
 try {
-    $req = ExportRequest::fromArray($input, $config);
+    $req = ExportRequest::fromArray(['lang' => $i18n->lang()] + $input, $config);
 
     if ($error = $req->validate()) {
         $emit(['type' => 'error', 'message' => $error]);
@@ -50,7 +52,7 @@ try {
 
     $jobId = \preg_replace('/[^a-zA-Z0-9_-]/', '', (string) ($input['jobId'] ?? '')) ?: \bin2hex(\random_bytes(8));
 
-    $progress = new JobProgress($config['paths']['jobs'], $jobId);
+    $progress = new JobProgress($config['paths']['jobs'], $jobId, $i18n);
     $progress->setEmitter(static function (array $state) use ($emit): void {
         $emit(['type' => 'progress'] + $state);
     });

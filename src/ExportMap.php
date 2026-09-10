@@ -185,8 +185,9 @@ class ExportMap extends OpenStreetMap
         }
 
         $barPx  = (int) \round($meters / $mpp);
+        $dec    = (string) ($this->annotations['decimalSeparator'] ?? '.');
         $label  = $meters >= 1000
-            ? \rtrim(\rtrim(\number_format($meters / 1000, 1, ',', '.'), '0'), ',') . ' km'
+            ? \rtrim(\rtrim(\number_format($meters / 1000, 1, $dec, ''), '0'), $dec) . ' km'
             : \round($meters) . ' m';
 
         $font    = \max(10.0, 12.0 * $scale);

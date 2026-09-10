@@ -12,10 +12,13 @@ which assembles the final image from map tiles.
 
 ![Main interface: Venice framed for a Full HD export, with title, north arrow, scale bar and marker](docs/screenshots/01-interface.jpg)
 
-> The user interface is currently in Italian.
+> The interface is available in **English and Italian**: use the EN / IT switch at the
+> top of the panel. On the first visit it follows your browser's language. The
+> screenshots below show the Italian interface.
 
 ## Features
 
+- **English and Italian interface**, with a language switch that keeps your current view
 - **True-to-output framing preview**, even for images much larger than the screen
 - **Live annotation preview**: scale bar, north arrow, title, markers and attribution,
   drawn with the same font and proportions as the final render

@@ -12,6 +12,7 @@
 use OsmExporter\JobProgress;
 
 $config = require __DIR__ . '/../bootstrap.php';
+$i18n   = \OsmExporter\I18n::fromRequest();
 
 \header('Content-Type: application/json; charset=utf-8');
 \header('Cache-Control: no-store');
@@ -19,7 +20,7 @@ $config = require __DIR__ . '/../bootstrap.php';
 $id = (string) ($_GET['job'] ?? '');
 if ($id === '') {
     \http_response_code(400);
-    echo \json_encode(['error' => 'Parametro job mancante.']);
+    echo \json_encode(['error' => $i18n->t('error.job_missing')]);
     exit;
 }
 
@@ -27,7 +28,7 @@ $state = JobProgress::read($config['paths']['jobs'], $id);
 
 if ($state === null) {
     \http_response_code(404);
-    echo \json_encode(['error' => 'Job sconosciuto.']);
+    echo \json_encode(['error' => $i18n->t('error.job_unknown')]);
     exit;
 }
 

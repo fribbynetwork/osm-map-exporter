@@ -7,6 +7,23 @@
 
   var CFG = window.APP;
   var EQUATOR_MPP = 156543.03392804097;
+  var LANG = CFG.lang;
+
+  /** Testo tradotto, con segnaposto {nome}. I testi arrivano da resources/lang. */
+  function t(key, params) {
+    var s = Object.prototype.hasOwnProperty.call(CFG.i18n, key) ? CFG.i18n[key] : key;
+    if (params) {
+      Object.keys(params).forEach(function (k) { s = s.split('{' + k + '}').join(params[k]); });
+    }
+    return s;
+  }
+
+  /** Numero con i decimali indicati e il separatore decimale della lingua. */
+  function num(n, digits) {
+    return Number(n).toLocaleString(LANG, {
+      minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: false
+    });
+  }
 
   var PRESETS = [
     { label: 'HD',        w: 1280, h: 720 },
@@ -17,7 +34,7 @@
     { label: '8K',        w: 7680, h: 4320 },
     { label: 'A4 300dpi', w: 3508, h: 2480 },
     { label: 'A3 300dpi', w: 4961, h: 3508 },
-    { label: 'Quadrato',  w: 2048, h: 2048 }
+    { label: t('preset.square'), w: 2048, h: 2048 }
   ];
 
   var state = {
@@ -96,13 +113,13 @@
   }
 
   function humanBytes(b) {
-    if (b > 1048576) { return (b / 1048576).toFixed(1) + ' MB'; }
+    if (b > 1048576) { return num(b / 1048576, 1) + ' MB'; }
     if (b > 1024) { return Math.round(b / 1024) + ' KB'; }
     return Math.round(b) + ' B';
   }
 
   function humanDistance(m) {
-    return m >= 1000 ? (m / 1000).toFixed(m >= 10000 ? 0 : 1) + ' km' : Math.round(m) + ' m';
+    return m >= 1000 ? num(m / 1000, m >= 10000 ? 0 : 1) + ' km' : Math.round(m) + ' m';
   }
 
   // ----------------------------------------------------------------- mappa
@@ -226,7 +243,7 @@
 
       var barPx = Math.round(meters / mpp);
       var label = meters >= 1000
-        ? String(+(meters / 1000).toFixed(1)).replace('.', ',') + ' km'
+        ? num(meters / 1000, meters % 1000 === 0 ? 0 : 1) + ' km'
         : Math.round(meters) + ' m';
 
       var sFont = Math.max(10, 12 * ui);
@@ -344,14 +361,14 @@
     var pct = Math.round(scale * 100);
 
     var note = pct < 100
-      ? '<span class="sep">|</span>anteprima al <b>' + pct + '%</b> del reale'
-      : '<span class="sep">|</span>anteprima <b>1:1</b>';
+      ? '<span class="sep">|</span>' + t('hud.preview_pct', { pct: pct })
+      : '<span class="sep">|</span>' + t('hud.preview_1to1');
 
     $('hud').innerHTML =
       '<b>' + state.width + ' x ' + state.height + '</b> px<span class="sep">|</span>zoom <b>' + state.zoom + '</b>' + note +
-      '<br>area <b>' + humanDistance(w) + ' x ' + humanDistance(h) + '</b><span class="sep">|</span>' +
-      (mpp < 1 ? mpp.toFixed(2) : mpp.toFixed(1)) + ' m/px' +
-      (pct < 100 ? '<br><span style="color:#ffb454">Il dettaglio reale sara maggiore di quello mostrato.</span>' : '');
+      '<br>' + t('hud.area') + ' <b>' + humanDistance(w) + ' x ' + humanDistance(h) + '</b><span class="sep">|</span>' +
+      num(mpp, mpp < 1 ? 2 : 1) + ' m/px' +
+      (pct < 100 ? '<br><span style="color:#ffb454">' + t('hud.detail_warning') + '</span>' : '');
   }
 
   function updateEstimate() {
@@ -360,13 +377,15 @@
     var over = mp > CFG.maxMegapixels;
     var tiles = estimatedTiles();
 
+    var mpText = num(mp, 1);
     $('estimate').innerHTML =
-      '<b>' + tiles + '</b> tile da comporre<span class="sep"> &middot; </span>peso stimato <b>' + humanBytes(estimatedBytes()) + '</b><br>' +
+      t('estimate.tiles', { n: tiles }) + '<span class="sep"> &middot; </span>' +
+      t('estimate.size', { size: humanBytes(estimatedBytes()) }) + '<br>' +
       (over
-        ? '<span class="bad">' + mp.toFixed(1) + ' MP da renderizzare: oltre il limite di ' + CFG.maxMegapixels + ' MP.</span>'
+        ? '<span class="bad">' + t('estimate.over', { mp: mpText, max: CFG.maxMegapixels }) + '</span>'
         : (tiles > 300
-          ? '<span class="warn">' + mp.toFixed(1) + ' MP: la prima generazione puo richiedere qualche minuto.</span>'
-          : mp.toFixed(1) + ' MP da renderizzare'));
+          ? '<span class="warn">' + t('estimate.slow', { mp: mpText }) + '</span>'
+          : t('estimate.mp', { mp: mpText })));
 
     $('generate').disabled = over || busy;
   }
@@ -474,7 +493,7 @@
     $('title').value = state.title;
     $('subtitle').value = state.subtitle;
     $('attributionScale').value = state.attributionScale;
-    $('attrVal').textContent = Number(state.attributionScale).toFixed(1) + 'x';
+    $('attrVal').textContent = num(state.attributionScale, 1) + 'x';
     $('latlng').value = state.lat.toFixed(6) + ', ' + state.lng.toFixed(6);
 
     Array.prototype.forEach.call($('formats').children, function (b) {
@@ -485,8 +504,7 @@
     });
 
     var mpp = metersPerPixel(state.lat, state.zoom);
-    $('scaleHint').textContent = 'Circa ' + (mpp < 1 ? mpp.toFixed(2) : mpp.toFixed(1)) + ' metri per pixel'
-      + ' - massimo ' + providerMaxZoom() + ' per questo stile.';
+    $('scaleHint').textContent = t('hint.scale', { mpp: num(mpp, mpp < 1 ? 2 : 1), max: providerMaxZoom() });
 
     updateEstimate();
     writeHash();
@@ -504,7 +522,7 @@
       var key = (p.overlay ? 'ov:' : 'ba:') + p.group;
       if (!groups[key]) {
         groups[key] = document.createElement('optgroup');
-        groups[key].label = p.group;
+        groups[key].label = p.groupLabel;
         target.appendChild(groups[key]);
       }
       var o = document.createElement('option');
@@ -515,7 +533,7 @@
 
     var none = document.createElement('option');
     none.value = '';
-    none.textContent = 'Nessuno';
+    none.textContent = t('select.none');
     ov.insertBefore(none, ov.firstChild);
   }
 
@@ -588,7 +606,7 @@
       if (q.length < 3) { hide(); return; }
 
       timer = setTimeout(function () {
-        fetch('geocode.php?q=' + encodeURIComponent(q))
+        fetch('geocode.php?lang=' + LANG + '&q=' + encodeURIComponent(q))
           .then(function (r) { return r.json(); })
           .then(function (items) {
             if (!Array.isArray(items) || !items.length) { hide(); return; }
@@ -654,16 +672,16 @@
     $('generate').disabled = true;
 
     openModal(
-      '<h2>Generazione in corso</h2>' +
+      '<h2>' + t('progress.title') + '</h2>' +
       '<p class="sub">' + state.width + ' x ' + state.height + ' px, zoom ' + state.zoom +
-      (state.hiQuality ? ', qualita 2x' : '') + '</p>' +
+      (state.hiQuality ? t('progress.hq') : '') + '</p>' +
       '<div class="bar"><div id="barFill"></div></div>' +
-      '<p class="progressText" id="progressText">Preparazione...</p>' +
-      '<p class="sub" style="margin:12px 0 0">Puoi chiudere questa finestra con la X: ' +
-      'la generazione prosegue sul server e l\'anteprima si riapre da sola quando e pronta.</p>'
+      '<p class="progressText" id="progressText">' + t('progress.preparing') + '</p>' +
+      '<p class="sub" style="margin:12px 0 0">' + t('progress.close_hint') + '</p>'
     );
 
     var payload = Object.assign({}, state, {
+      lang: LANG,
       overlayOpacity: state.overlayOpacity,
       jobId: Math.random().toString(36).slice(2, 12)
     });
@@ -691,7 +709,7 @@
         return pump();
       })
       .catch(function (e) {
-        openModal('<h2>Errore</h2><div class="errorBox">' + escapeHtml(e.message) + '</div>');
+        openModal('<h2>' + t('error.title') + '</h2><div class="errorBox">' + escapeHtml(e.message) + '</div>');
       })
       .finally(function () {
         busy = false;
@@ -710,15 +728,17 @@
       var fill = $('barFill');
       if (fill) { fill.style.width = pct + '%'; }
       var detail = msg.step +
-        (msg.total > 0 ? ' - ' + msg.done + '/' + msg.total + ' tile (' + msg.cached + ' dalla cache' +
-          (msg.failed ? ', ' + msg.failed + ' non disponibili' : '') + ')' : '');
+        (msg.total > 0 ? ' - ' + t('progress.tiles', {
+          done: msg.done, total: msg.total, cached: msg.cached,
+          failed: msg.failed ? t('progress.failed', { n: msg.failed }) : ''
+        }) : '');
       var txt = $('progressText');
       if (txt) { txt.textContent = detail; }
-      $('miniProgress').textContent = 'Generazione in corso ' + pct + '% - clicca per vedere';
+      $('miniProgress').textContent = t('progress.mini', { pct: pct });
     } else if (msg.type === 'done') {
       showResult(msg.result);
     } else if (msg.type === 'error') {
-      openModal('<h2>Non e stato possibile generare l\'immagine</h2>' +
+      openModal('<h2>' + t('error.generate') + '</h2>' +
         '<div class="errorBox">' + escapeHtml(msg.message) + '</div>');
     }
   }
@@ -728,29 +748,31 @@
     if (window.OsmExporter) { window.OsmExporter.lastResult = r; }
     var sidecars = r.sidecars
       ? '<a class="ghost" style="padding:8px 10px;border:1px solid var(--line);border-radius:8px;text-decoration:none;color:inherit" ' +
-        'href="download.php?dl=1&f=' + encodeURIComponent(r.basename + '.json') + '">Scarica metadati JSON</a>'
+        'href="download.php?dl=1&f=' + encodeURIComponent(r.basename + '.json') + '">' + t('result.download_json') + '</a>'
       : '';
 
     openModal(
-      '<h2>Immagine pronta</h2>' +
-      '<p class="sub">Questa anteprima e una riduzione del file salvato, non una simulazione.</p>' +
-      '<img class="previewImg" src="download.php?f=' + encodeURIComponent(r.preview) + '" alt="Anteprima">' +
+      '<h2>' + t('result.title') + '</h2>' +
+      '<p class="sub">' + t('result.note') + '</p>' +
+      '<img class="previewImg" src="download.php?f=' + encodeURIComponent(r.preview) + '" alt="' + t('result.preview_alt') + '">' +
       '<div class="metaGrid">' +
-      cell('Dimensioni', r.width + ' x ' + r.height + ' px') +
-      cell('Formato', r.format.toUpperCase() + ' - ' + humanBytes(r.bytes)) +
-      cell('Zoom', String(m.zoom)) +
-      cell('Risoluzione', m.metersPerPixel.toFixed(2) + ' m/px') +
-      cell('Tile', r.tiles.tiles + ' (' + r.tiles.fromCache + ' dalla cache' +
-        (r.tiles.failed ? ', ' + r.tiles.failed + ' fallite' : '') + ')') +
-      cell('Tempo', r.seconds + ' s') +
-      cell('Centro', m.center.lat.toFixed(5) + ', ' + m.center.lng.toFixed(5)) +
-      cell('Stile', m.provider.label) +
+      cell(t('result.size'), r.width + ' x ' + r.height + ' px') +
+      cell(t('result.format'), r.format.toUpperCase() + ' - ' + humanBytes(r.bytes)) +
+      cell(t('result.zoom'), String(m.zoom)) +
+      cell(t('result.resolution'), num(m.metersPerPixel, 2) + ' m/px') +
+      cell(t('result.tiles'), t('result.tiles_value', {
+        n: r.tiles.tiles, cached: r.tiles.fromCache,
+        failed: r.tiles.failed ? t('result.tiles_failed', { n: r.tiles.failed }) : ''
+      })) +
+      cell(t('result.time'), num(r.seconds, 1) + ' s') +
+      cell(t('result.center'), m.center.lat.toFixed(5) + ', ' + m.center.lng.toFixed(5)) +
+      cell(t('result.style'), CFG.providers[m.provider.id] ? CFG.providers[m.provider.id].label : m.provider.label) +
       '</div>' +
       '<div class="modalActions">' +
       '<a class="ghost" style="padding:10px 14px;border:1px solid var(--accent-2);background:var(--accent-2);color:#fff;border-radius:8px;text-decoration:none;font-weight:600" ' +
-      'href="download.php?dl=1&f=' + encodeURIComponent(r.file) + '">Scarica ' + r.format.toUpperCase() + '</a>' +
+      'href="download.php?dl=1&f=' + encodeURIComponent(r.file) + '">' + t('result.download', { format: r.format.toUpperCase() }) + '</a>' +
       '<a class="ghost" style="padding:10px 14px;border:1px solid var(--line);border-radius:8px;text-decoration:none;color:inherit" ' +
-      'href="download.php?f=' + encodeURIComponent(r.file) + '" target="_blank" rel="noopener">Apri a dimensione piena</a>' +
+      'href="download.php?f=' + encodeURIComponent(r.file) + '" target="_blank" rel="noopener">' + t('result.open_full') + '</a>' +
       sidecars +
       '</div>'
     );
@@ -769,6 +791,14 @@
   // ------------------------------------------------------------------ init
 
   function bindEvents() {
+    // Cambiare lingua ricarica la pagina, ma l'inquadratura resta: sta nell'hash.
+    Array.prototype.forEach.call(document.querySelectorAll('.lang-switch a'), function (a) {
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        location.href = location.pathname + '?lang=' + a.dataset.lang + location.hash;
+      });
+    });
+
     $('width').addEventListener('change', function () {
       state.width = clampDim(this.value);
       if (state.lockRatio) { state.height = clampDim(Math.round(state.width / ratio)); }
@@ -822,7 +852,7 @@
     Array.prototype.forEach.call($('formats').children, function (b) {
       if (b.dataset.format === 'webp' && !CFG.webp) {
         b.disabled = true;
-        b.title = 'GD compilato senza supporto WebP';
+        b.title = t('format.webp_unavailable');
         return;
       }
       b.addEventListener('click', function () { state.format = b.dataset.format; syncControls(); });
@@ -848,7 +878,7 @@
 
     $('attributionScale').addEventListener('input', function () {
       state.attributionScale = +this.value;
-      $('attrVal').textContent = (+this.value).toFixed(1) + 'x';
+      $('attrVal').textContent = num(+this.value, 1) + 'x';
       writeHash();
       updateAnnotations();
     });
@@ -860,12 +890,12 @@
 
     $('copyCoords').addEventListener('click', function () {
       navigator.clipboard.writeText($('latlng').value);
-      flash(this, 'Fatto');
+      flash(this, t('flash.copied'));
     });
 
     $('permalink').addEventListener('click', function () {
       navigator.clipboard.writeText(location.href);
-      flash(this, 'Link copiato');
+      flash(this, t('flash.link_copied'));
     });
 
     $('clearMarkers').addEventListener('click', function () {

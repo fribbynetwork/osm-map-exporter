@@ -29,8 +29,11 @@ class JobProgress
         $this->emitter = $emitter;
     }
 
-    public function __construct(string $dir, string $id)
+    private I18n $i18n;
+
+    public function __construct(string $dir, string $id, ?I18n $i18n = null)
     {
+        $this->i18n = $i18n ?? new I18n();
         if (!\is_dir($dir)) {
             @\mkdir($dir, 0775, true);
         }
@@ -38,7 +41,7 @@ class JobProgress
         $this->state = [
             'id'        => $id,
             'status'    => 'pending',
-            'step'      => 'Preparazione',
+            'step'      => $this->i18n->t('step.prepare'),
             'total'     => 0,
             'done'      => 0,
             'cached'    => 0,
@@ -94,7 +97,7 @@ class JobProgress
     public function finish(array $result): void
     {
         $this->state['status'] = 'done';
-        $this->state['step']   = 'Completato';
+        $this->state['step']   = $this->i18n->t('step.done');
         $this->state['result'] = $result;
         $this->flush(true);
     }
@@ -102,7 +105,7 @@ class JobProgress
     public function fail(string $message): void
     {
         $this->state['status'] = 'error';
-        $this->state['step']   = 'Errore';
+        $this->state['step']   = $this->i18n->t('step.error');
         $this->state['error']  = $message;
         $this->flush(true);
     }

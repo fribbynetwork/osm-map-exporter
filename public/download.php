@@ -10,19 +10,20 @@
  */
 
 $config = require __DIR__ . '/../bootstrap.php';
+$i18n   = \OsmExporter\I18n::fromRequest();
 
 $name = (string) ($_GET['f'] ?? '');
 
 // Solo un nome di file semplice: niente separatori di percorso ne' "..".
 if ($name === '' || \basename($name) !== $name || \str_contains($name, '..')) {
     \http_response_code(400);
-    exit('Nome file non valido.');
+    exit($i18n->t('error.bad_filename'));
 }
 
 $path = $config['paths']['output'] . '/' . $name;
 if (!\is_file($path)) {
     \http_response_code(404);
-    exit('File non trovato.');
+    exit($i18n->t('error.file_not_found'));
 }
 
 $mime = match (\strtolower(\pathinfo($path, PATHINFO_EXTENSION))) {
