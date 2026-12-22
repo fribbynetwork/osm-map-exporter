@@ -32,6 +32,10 @@ return [
     'style.overlay'             => 'Livello sovrapposto',
     'style.overlay_opacity'     => 'Opacità sovrapposizione {value}',
 
+    'effects.label'             => 'Effetto sfondo',
+    'effects.blur'              => 'Sfocatura {value}',
+    'effects.dark'              => 'Versione scura',
+
     'format.label'              => 'Formato',
     'format.quality'            => 'Qualità {value}',
     'format.hiquality'          => 'Qualità 2x (più nitida, più lenta)',
@@ -69,6 +73,9 @@ return [
     'provider.osm-de'           => 'OpenStreetMap Germania',
     'provider.cyclosm'          => 'CyclOSM (ciclabile)',
     'provider.opentopomap'      => 'OpenTopoMap (rilievo)',
+    'provider.esri-street'      => 'Esri World Street Map (stradale)',
+    'provider.esri-light-gray'  => 'Esri grigio chiaro',
+    'provider.esri-dark-gray'   => 'Esri grigio scuro',
     'provider.esri-labels'      => 'Etichette e confini (Esri)',
     'provider.osm-transport'    => 'Trasporto pubblico (OPNVKarte)',
     'provider.carto-light'      => 'Carto Positron (chiaro)',

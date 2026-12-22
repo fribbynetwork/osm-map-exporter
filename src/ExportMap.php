@@ -28,10 +28,24 @@ class ExportMap extends OpenStreetMap
 
     private array $annotations = [];
     private string $fontPath;
+    private float $blur = 0.0;
+    private bool $dark = false;
 
     public function setFontPath(string $path): self
     {
         $this->fontPath = $path;
+        return $this;
+    }
+
+    /**
+     * Effetti sulla sola cartografia, per usarla come sfondo.
+     *
+     * @param float $blur valore del cursore: pixel di sfocatura su un'immagine larga 1000 px
+     */
+    public function setEffects(float $blur, bool $dark): self
+    {
+        $this->blur = $blur;
+        $this->dark = $dark;
         return $this;
     }
 
@@ -47,6 +61,9 @@ class ExportMap extends OpenStreetMap
     public function getImage(): Image
     {
         $image = $this->getMapImage();
+
+        // Prima di tutto il resto: marker, annotazioni e attribution restano nitidi.
+        MapEffects::apply($image->getImage(), $this->blur * $image->getWidth() / 1000, $this->dark);
 
         foreach ($this->draws as $draw) {
             $draw->draw($image, $this->mapData);

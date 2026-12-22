@@ -7,6 +7,7 @@
  */
 
 use OsmExporter\I18n;
+use OsmExporter\MapEffects;
 use OsmExporter\Providers;
 
 $config = require __DIR__ . '/../bootstrap.php';
@@ -58,6 +59,7 @@ $appConfig = [
     'maxMegapixels' => $config['max_megapixels'],
     'maxDimension'  => $config['max_dimension'],
     'minDimension'  => $config['min_dimension'],
+    'maxBlur'       => MapEffects::BLUR_MAX,
     'webp'          => \function_exists('imagewebp'),
 ];
 
@@ -128,6 +130,13 @@ $decimal = $i18n->t('number.decimal');
   </section>
 
   <section class="group">
+    <label class="lbl"><?= $t('effects.label') ?></label>
+    <label class="lbl small" for="blur"><?= $t('effects.blur', ['value' => '<span id="blurVal">0</span>']) ?></label>
+    <input type="range" id="blur" min="0" max="<?= MapEffects::BLUR_MAX ?>" step="0.1" value="0">
+    <label class="check"><input type="checkbox" id="dark"> <?= $t('effects.dark') ?></label>
+  </section>
+
+  <section class="group">
     <label class="lbl"><?= $t('format.label') ?></label>
     <div class="segmented" id="formats">
       <button type="button" data-format="png" class="on">PNG</button>
@@ -172,6 +181,13 @@ $decimal = $i18n->t('number.decimal');
     </p>
   </footer>
 </aside>
+
+<!-- Stessa trasformazione applicata dal render, per l'anteprima della versione scura. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="darkMap" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+    <feColorMatrix type="matrix" values="<?= MapEffects::darkMatrix() ?>"/>
+  </filter>
+</svg>
 
 <main id="stage">
   <div id="map"></div>

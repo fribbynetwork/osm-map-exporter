@@ -21,7 +21,8 @@ che compone l'immagine finale a partire dalle tile della mappa.
   attribution — con lo stesso font e le stesse proporzioni del risultato
 - **PNG, JPEG e WebP**, con qualita' regolabile e stima del peso
 - **Qualita 2x** per la stampa e gli schermi ad alta densita'
-- **9 stili di mappa** e 2 livelli sovrapponibili con opacita' regolabile
+- **10 stili di mappa** (13 con una chiave CARTO) e 2 livelli sovrapponibili con opacita' regolabile
+- **Effetto sfondo**: sfocatura regolabile e versione scura, per usare la mappa come sfondo di una pagina
 - **Ricerca dei luoghi** con Nominatim; si possono incollare coordinate e link di
   OpenStreetMap o Google Maps
 - **Preset** da HD a 8K e A4/A3 a 300 dpi, misure libere, blocco delle proporzioni
@@ -204,8 +205,13 @@ nitidi. Il metodo viene scelto in automatico:
 ## Stili disponibili
 
 OpenStreetMap Standard, OpenStreetMap Germania, Humanitarian OSM, CyclOSM,
-OpenTopoMap, Esri World Imagery ed Esri World Topo, piu' due livelli sovrapponibili:
+OpenTopoMap, Esri World Street Map, Esri grigio chiaro e grigio scuro (fino allo
+zoom 16), Esri World Imagery ed Esri World Topo, piu' due livelli sovrapponibili:
 etichette e confini Esri, trasporto pubblico OPNVKarte.
+
+Sfocatura e versione scura agiscono solo sulla mappa: marker, annotazioni e
+attribution restano nitidi. La sfocatura e' proporzionata alla larghezza, quindi lo
+stesso valore ha lo stesso aspetto a qualunque dimensione.
 
 Gli stili CARTO compaiono solo con una chiave API configurata: senza, il loro CDN
 restituisce tile marchiate *API KEY REQUIRED*. Per verificare che i tile server

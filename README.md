@@ -24,7 +24,8 @@ which assembles the final image from map tiles.
   drawn with the same font and proportions as the final render
 - **PNG, JPEG and WebP**, with adjustable quality and a size estimate
 - **2x quality** for print and high-density displays
-- **9 map styles** plus 2 overlays with adjustable opacity
+- **10 map styles** (13 with a CARTO key) plus 2 overlays with adjustable opacity
+- **Background effect**: adjustable blur and a dark version, to use a map as a page background
 - **Place search** via Nominatim; paste coordinates or OpenStreetMap / Google Maps links
 - **Presets** from HD to 8K and A4/A3 at 300 dpi, custom sizes, aspect-ratio lock
 - **Georeferencing**: world file (`.pgw`/`.jgw`) and JSON metadata for QGIS
@@ -204,8 +205,13 @@ text. The method is picked automatically:
 ## Map styles
 
 OpenStreetMap Standard, OpenStreetMap Germany, Humanitarian OSM, CyclOSM,
-OpenTopoMap, Esri World Imagery and Esri World Topo, plus two overlays: Esri labels
-and borders, and OPNVKarte public transport.
+OpenTopoMap, Esri World Street Map, Esri Light Gray and Dark Gray (up to zoom 16),
+Esri World Imagery and Esri World Topo, plus two overlays: Esri labels and borders,
+and OPNVKarte public transport.
+
+Blur and the dark version only affect the map itself: markers, annotations and the
+attribution stay sharp. Blur scales with the image width, so the same value looks
+the same at any size.
 
 CARTO styles only appear once an API key is configured; without one their CDN
 serves tiles stamped *API KEY REQUIRED*. To check that tile servers respond:

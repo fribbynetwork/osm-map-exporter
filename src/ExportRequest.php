@@ -25,6 +25,8 @@ class ExportRequest
     public ?array $overlay = null;
     public float $overlayOpacity = 0.85;
     public bool $hiQuality = false;
+    public float $blur = 0.0;
+    public bool $dark = false;
     public bool $scaleBar = false;
     public bool $northArrow = false;
     public bool $centerMarker = false;
@@ -91,6 +93,8 @@ class ExportRequest
         $r->quality = (int) self::clampFloat($in['quality'] ?? 88, 1, 100);
 
         $r->hiQuality        = self::boolVal($in['hiQuality'] ?? false);
+        $r->blur             = self::clampFloat($in['blur'] ?? 0, 0.0, MapEffects::BLUR_MAX);
+        $r->dark             = self::boolVal($in['dark'] ?? false);
         $r->scaleBar         = self::boolVal($in['scaleBar'] ?? false);
         $r->northArrow       = self::boolVal($in['northArrow'] ?? false);
         $r->centerMarker     = self::boolVal($in['centerMarker'] ?? false);

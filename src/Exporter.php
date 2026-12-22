@@ -41,6 +41,7 @@ class Exporter
             $req->tileSize
         );
         $map->setFontPath($this->fontPath);
+        $map->setEffects($req->blur, $req->dark);
 
         $overlayLayer = null;
         if ($req->overlay !== null) {
@@ -192,6 +193,8 @@ class Exporter
             'crs'         => 'EPSG:3857 (Web Mercator)',
             'generatedAt' => \date('c'),
             'hiQuality'   => $req->hiQuality,
+            'blur'        => $req->blur,
+            'dark'        => $req->dark,
         ];
     }
 

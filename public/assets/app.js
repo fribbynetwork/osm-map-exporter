@@ -44,6 +44,7 @@
     format: 'png', quality: 88,
     provider: 'osm', overlay: '', overlayOpacity: 0.85,
     hiQuality: false,
+    blur: 0, dark: false,
     scaleBar: false, northArrow: false, centerMarker: false,
     title: '', subtitle: '',
     markers: [],
@@ -183,6 +184,7 @@
     });
 
     updateHud(scale);
+    updateEffects();
     updateAnnotations();
 
     // I pin vanno ricreati solo quando cambia la scala dell'anteprima.
@@ -190,6 +192,17 @@
       lastPinScale = scale;
       redrawMarkers();
     }
+  }
+
+  /**
+   * Sfocatura e versione scura come le applichera' MapEffects.php. La
+   * sfocatura sta sul contenitore delle tile (sulle singole tile si vedrebbero
+   * le giunture) e non tocca marker e annotazioni.
+   */
+  function updateEffects() {
+    var sigma = state.blur * state.width / 1000 * previewScale();
+    map.getPane('tilePane').style.filter = sigma > 0 ? 'blur(' + sigma.toFixed(2) + 'px)' : '';
+    $('map').classList.toggle('dark', state.dark);
   }
 
   // ---------------------------------------- anteprima live delle annotazioni
@@ -404,6 +417,8 @@
     if (state.quality !== 88) { p.set('q', state.quality); }
     if (state.overlay) { p.set('ov', state.overlay); p.set('ovo', state.overlayOpacity); }
     if (state.hiQuality) { p.set('hq', 1); }
+    if (state.blur) { p.set('bl', state.blur); }
+    if (state.dark) { p.set('dk', 1); }
     if (state.scaleBar) { p.set('sb', 1); }
     if (state.northArrow) { p.set('na', 1); }
     if (state.centerMarker) { p.set('cm', 1); }
@@ -432,6 +447,8 @@
     if (p.get('p') && CFG.providers[p.get('p')]) { state.provider = p.get('p'); }
     if (p.get('ov') && CFG.providers[p.get('ov')]) { state.overlay = p.get('ov'); state.overlayOpacity = num('ovo', 0.85); }
     state.hiQuality = p.get('hq') === '1';
+    state.blur = Math.max(0, Math.min(CFG.maxBlur, num('bl', 0)));
+    state.dark = p.get('dk') === '1';
     state.scaleBar = p.get('sb') === '1';
     state.northArrow = p.get('na') === '1';
     state.centerMarker = p.get('cm') === '1';
@@ -485,6 +502,9 @@
     $('qualityVal').textContent = state.quality;
     $('qualityRow').hidden = state.format === 'png';
     $('hiQuality').checked = state.hiQuality;
+    $('blur').value = state.blur;
+    $('blurVal').textContent = num(state.blur, 1);
+    $('dark').checked = state.dark;
     $('scaleBar').checked = state.scaleBar;
     $('northArrow').checked = state.northArrow;
     $('centerMarker').checked = state.centerMarker;
@@ -864,7 +884,14 @@
       updateEstimate(); writeHash();
     });
 
-    ['hiQuality', 'scaleBar', 'northArrow', 'centerMarker', 'worldFile'].forEach(function (id) {
+    $('blur').addEventListener('input', function () {
+      state.blur = +this.value;
+      $('blurVal').textContent = num(state.blur, 1);
+      writeHash();
+      if (map) { updateEffects(); }
+    });
+
+    ['hiQuality', 'dark', 'scaleBar', 'northArrow', 'centerMarker', 'worldFile'].forEach(function (id) {
       $(id).addEventListener('change', function () { state[id] = this.checked; syncControls(); });
     });
 

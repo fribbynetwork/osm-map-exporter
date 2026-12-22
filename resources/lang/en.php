@@ -32,6 +32,10 @@ return [
     'style.overlay'             => 'Overlay layer',
     'style.overlay_opacity'     => 'Overlay opacity {value}',
 
+    'effects.label'             => 'Background effect',
+    'effects.blur'              => 'Blur {value}',
+    'effects.dark'              => 'Dark version',
+
     'format.label'              => 'Format',
     'format.quality'            => 'Quality {value}',
     'format.hiquality'          => '2x quality (sharper, slower)',
