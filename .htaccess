@@ -1,0 +1,6 @@
+# Per chi copia tutta la cartella dentro un sito Apache: dal browser si
+# raggiungono solo index.php e public/, non codice, cache e configurazione.
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule ^(?!public(/|$)|index\.php$|$) - [F,L]
+</IfModule>

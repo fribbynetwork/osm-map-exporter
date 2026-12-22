@@ -6,6 +6,8 @@ MIT e BSD sono compatibili con la GPLv3.
 
 ## Librerie PHP (installate con Composer, non incluse nel repository)
 
+Lo ZIP delle release le contiene, senza esempi e senza i font che portano con se'.
+
 ### dantsu/php-osm-static-api
 
 https://github.com/DantSu/php-osm-static-api — Composizione dell'immagine a partire dalle tile. Le classi `ExportMap` e

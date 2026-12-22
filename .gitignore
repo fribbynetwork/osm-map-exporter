@@ -6,6 +6,9 @@ composer.phar
 /cache/
 /output/
 
+# Pacchetti creati da bin/build-release.php
+/dist/
+
 # Impostazioni personali: chiavi API, contatti
 /config.local.php
 

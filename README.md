@@ -86,7 +86,7 @@ same file at 1:1 scale:
 
 - PHP 8.0 or newer with the **gd** (with WebP and FreeType support), **curl**,
   **mbstring** and **openssl** extensions
-- [Composer](https://getcomposer.org/)
+- [Composer](https://getcomposer.org/), only if you install from source
 - A CA certificate bundle known to cURL (`curl.cainfo` in `php.ini`); without it every
   tile download fails with *unable to get local issuer certificate*
 
@@ -123,6 +123,25 @@ simply hidden in the interface.
 </details>
 
 ## Installation
+
+### On a website, without Composer
+
+1. Download `osm-map-exporter-x.y.z.zip` from the
+   [releases page](https://github.com/fribbynetwork/osm-map-exporter/releases/latest)
+   (not *Source code*, which does not include the libraries).
+2. Unzip it and upload the `osm-map-exporter` folder to your site, for example via FTP.
+3. Open `https://your-site.example/osm-map-exporter/`.
+
+No database is needed. PHP must be able to write to the app folder, where it creates
+`cache` and `output`. If something is missing, the page says what.
+
+- **Memory**: with a 128 MB `memory_limit`, 4K images worked in our tests and 8K did not.
+- **Access**: the app has no login and no per-visitor limits. On a public site, protect
+  the folder with a password and set your contact in `user_agent`.
+- **nginx** ignores the bundled `.htaccess`: use `public/` as the document root, so that
+  the other folders cannot be reached.
+
+### From source
 
 ```bash
 git clone https://github.com/fribbynetwork/osm-map-exporter.git
