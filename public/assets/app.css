@@ -173,6 +173,15 @@ button.ghost { background: transparent; font-size: 13px; }
 .presets button { font-size: 12px; padding: 7px 4px; }
 .presets button.on { border-color: var(--accent); color: var(--accent); }
 
+.markerShapes { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.markerShapes button { display: grid; place-items: center; height: 46px; padding: 4px; background: #c9d2dc; }
+.markerShapes button.on { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+
+.markerColors { display: flex; align-items: center; gap: 8px; }
+.markerColors button { width: 28px; height: 28px; padding: 0; border: 2px solid var(--line); border-radius: 50%; }
+.markerColors button.on { border-color: #fff; }
+.markerColors input { width: 40px; height: 30px; margin-left: auto; padding: 2px; background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--radius); cursor: pointer; }
+
 .size { display: flex; align-items: center; gap: 6px; }
 .size input { text-align: center; }
 .size button { flex: none; width: 36px; padding: 8px 0; }
@@ -318,10 +327,12 @@ button.ghost { background: transparent; font-size: 13px; }
 #zoomButtons button {
   width: 36px;
   height: 36px;
-  font-size: 19px;
-  line-height: 1;
+  padding: 0;
+  display: grid;
+  place-items: center;
   background: rgba(16, 20, 24, .9);
 }
+#zoomButtons svg { display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 
 .leaflet-container { background: #0c0f13; }
 .leaflet-control-attribution {

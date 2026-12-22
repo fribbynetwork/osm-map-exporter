@@ -25,6 +25,7 @@ which assembles the final image from map tiles.
 - **PNG, JPEG and WebP**, with adjustable quality and a size estimate
 - **2x quality** for print and high-density displays
 - **10 map styles** (13 with a CARTO key) plus 2 overlays with adjustable opacity
+- **Markers** in 12 shapes, any colour and size, at the centre or placed by clicking
 - **Background effect**: adjustable blur and a dark version, to use a map as a page background
 - **Place search** via Nominatim; paste coordinates or OpenStreetMap / Google Maps links
 - **Presets** from HD to 8K and A4/A3 at 300 dpi, custom sizes, aspect-ratio lock

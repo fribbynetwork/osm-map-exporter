@@ -22,6 +22,7 @@ che compone l'immagine finale a partire dalle tile della mappa.
 - **PNG, JPEG e WebP**, con qualita' regolabile e stima del peso
 - **Qualita 2x** per la stampa e gli schermi ad alta densita'
 - **10 stili di mappa** (13 con una chiave CARTO) e 2 livelli sovrapponibili con opacita' regolabile
+- **Marker** in 12 forme, di qualunque colore e dimensione, al centro o piazzati a click
 - **Effetto sfondo**: sfocatura regolabile e versione scura, per usare la mappa come sfondo di una pagina
 - **Ricerca dei luoghi** con Nominatim; si possono incollare coordinate e link di
   OpenStreetMap o Google Maps

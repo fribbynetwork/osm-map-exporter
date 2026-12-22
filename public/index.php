@@ -8,6 +8,7 @@
 
 use OsmExporter\I18n;
 use OsmExporter\MapEffects;
+use OsmExporter\MarkerShapes;
 use OsmExporter\Providers;
 
 $config = require __DIR__ . '/../bootstrap.php';
@@ -52,6 +53,11 @@ foreach (Providers::all() as $id => $p) {
     ];
 }
 
+$markerShapes = [];
+foreach (MarkerShapes::all() as $id => $parts) {
+    $markerShapes[$id] = ['label' => $i18n->t('marker.' . $id), 'box' => MarkerShapes::bounds($id), 'parts' => $parts];
+}
+
 $appConfig = [
     'lang'          => $i18n->lang(),
     'i18n'          => $i18n->group('js.'),
@@ -59,6 +65,8 @@ $appConfig = [
     'maxMegapixels' => $config['max_megapixels'],
     'maxDimension'  => $config['max_dimension'],
     'minDimension'  => $config['min_dimension'],
+    'markerShapes'  => $markerShapes,
+    'markerLegacy'  => MarkerShapes::LEGACY,
     'maxBlur'       => MapEffects::BLUR_MAX,
     'webp'          => \function_exists('imagewebp'),
 ];
@@ -154,8 +162,6 @@ $decimal = $i18n->t('number.decimal');
     <label class="lbl"><?= $t('anno.label') ?></label>
     <label class="check"><input type="checkbox" id="scaleBar"> <?= $t('anno.scale_bar') ?></label>
     <label class="check"><input type="checkbox" id="northArrow"> <?= $t('anno.north_arrow') ?></label>
-    <label class="check"><input type="checkbox" id="centerMarker"> <?= $t('anno.center_marker') ?></label>
-    <label class="check"><input type="checkbox" id="markerMode"> <?= $t('anno.marker_mode') ?></label>
     <input type="text" id="title" placeholder="<?= $t('anno.title_placeholder') ?>" maxlength="120">
     <input type="text" id="subtitle" placeholder="<?= $t('anno.subtitle_placeholder') ?>" maxlength="120">
     <label class="lbl small" for="attributionScale"><?= $t('anno.attribution_size', ['value' => '<span id="attrVal">' . \number_format(1, 1, $decimal, '') . 'x</span>']) ?></label>
@@ -163,10 +169,23 @@ $decimal = $i18n->t('number.decimal');
   </section>
 
   <section class="group">
+    <label class="lbl"><?= $t('marker.label') ?></label>
+    <div class="markerShapes" id="markerShapes"></div>
+    <div class="markerColors" id="markerColors">
+      <input type="color" id="markerColor" aria-label="<?= $t('marker.color') ?>" title="<?= $t('marker.color') ?>">
+    </div>
+    <label class="lbl small" for="markerSize"><?= $t('marker.size', ['value' => '<span id="markerSizeVal"></span>']) ?></label>
+    <input type="range" id="markerSize" min="<?= MarkerShapes::SIZE_MIN ?>" max="<?= MarkerShapes::SIZE_MAX ?>" step="0.1">
+    <label class="check"><input type="checkbox" id="centerMarker"> <?= $t('anno.center_marker') ?></label>
+    <label class="check"><input type="checkbox" id="markerMode"> <?= $t('anno.marker_mode') ?></label>
+    <p class="hint"><?= $t('marker.hint') ?></p>
+    <button type="button" class="ghost" id="clearMarkers"><?= $t('extra.clear_markers') ?></button>
+  </section>
+
+  <section class="group">
     <label class="lbl"><?= $t('extra.label') ?></label>
     <label class="check"><input type="checkbox" id="worldFile"> <?= $t('extra.world_file') ?></label>
     <button type="button" class="ghost" id="permalink"><?= $t('extra.permalink') ?></button>
-    <button type="button" class="ghost" id="clearMarkers"><?= $t('extra.clear_markers') ?></button>
   </section>
 
   <footer class="actions">
@@ -208,8 +227,8 @@ $decimal = $i18n->t('number.decimal');
   <button type="button" id="miniProgress" hidden></button>
 
   <div id="zoomButtons">
-    <button type="button" id="zoomIn" title="<?= $t('zoom.in_title') ?>">+</button>
-    <button type="button" id="zoomOut" title="<?= $t('zoom.out_title') ?>">&minus;</button>
+    <button type="button" id="zoomIn" title="<?= $t('zoom.in_title') ?>" aria-label="<?= $t('zoom.in_title') ?>"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M2 8h12"/></svg></button>
+    <button type="button" id="zoomOut" title="<?= $t('zoom.out_title') ?>" aria-label="<?= $t('zoom.out_title') ?>"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12"/></svg></button>
   </div>
 </main>
 

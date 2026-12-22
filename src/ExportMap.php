@@ -144,7 +144,8 @@ class ExportMap extends OpenStreetMap
     private function drawAnnotations(Image $image): void
     {
         foreach (($this->annotations['markers'] ?? []) as $m) {
-            $this->drawPin($image, new LatLng((float) $m['lat'], (float) $m['lng']), (string) ($m['color'] ?? 'E5322D'));
+            $xy = $this->mapData->convertLatLngToPxPosition(new LatLng((float) $m['lat'], (float) $m['lng']));
+            MarkerShapes::draw($image->getImage(), $m['shape'], $xy->getX(), $xy->getY(), $m['color'], $this->uiScale($image) * $m['size']);
         }
 
         if (!empty($this->annotations['scaleBar'])) {
@@ -156,33 +157,6 @@ class ExportMap extends OpenStreetMap
         if (!empty($this->annotations['title']) || !empty($this->annotations['subtitle'])) {
             $this->drawTitle($image);
         }
-    }
-
-    /** Pin a goccia disegnato vettorialmente: scala bene anche a 8K. */
-    private function drawPin(Image $image, LatLng $pos, string $color): void
-    {
-        $xy = $this->mapData->convertLatLngToPxPosition($pos);
-        $x  = $xy->getX();
-        $y  = $xy->getY();
-
-        $scale  = $this->uiScale($image);
-        $radius = (int) \round(11 * $scale);
-        $tip    = (int) \round(30 * $scale);
-        $border = \max(1, (int) \round(2 * $scale));
-
-        $color = \ltrim($color, '#');
-        $cy    = $y - $tip + $radius;
-
-        // Punta: triangolo dal cerchio alla coordinata esatta.
-        $image->drawPolygon([
-            $x - (int) \round($radius * 0.72), $cy + (int) \round($radius * 0.62),
-            $x + (int) \round($radius * 0.72), $cy + (int) \round($radius * 0.62),
-            $x, $y,
-        ], $color, true);
-
-        $image->drawCircle($x, $cy, $radius * 2 + $border * 2, 'FFFFFF');
-        $image->drawCircle($x, $cy, $radius * 2, $color);
-        $image->drawCircle($x, $cy, (int) \round($radius * 0.7), 'FFFFFF');
     }
 
     private function drawScaleBar(Image $image): void

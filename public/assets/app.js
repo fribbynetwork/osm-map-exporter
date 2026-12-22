@@ -37,6 +37,8 @@
     { label: t('preset.square'), w: 2048, h: 2048 }
   ];
 
+  var MARKER_COLORS = ['E5322D', 'F08A00', '2E9E4F', '1F78D1', '7B3FC4', '222222'];
+
   var state = {
     lat: 45.4642, lng: 9.1900,
     zoom: 14,
@@ -48,6 +50,7 @@
     scaleBar: false, northArrow: false, centerMarker: false,
     title: '', subtitle: '',
     markers: [],
+    markerShape: 'drop', markerColor: MARKER_COLORS[0], markerSize: 1,
     worldFile: false,
     attributionScale: 1,
     lockRatio: false,
@@ -332,32 +335,45 @@
     }
   }
 
-  /** Pin identico a quello disegnato da ExportMap::drawPin. */
-  function pinIcon(color, s, ui) {
-    var radius = Math.round(11 * ui);
-    var border = Math.max(1, Math.round(2 * ui));
-    var tip = Math.round(30 * ui);
-
-    var w = 2 * (radius + border);
-    var h = tip + border;
-    var cx = w / 2;
-    var cy = radius + border;
-
-    var svg =
-      '<svg width="' + (w * s) + '" height="' + (h * s) + '" viewBox="0 0 ' + w + ' ' + h + '">' +
-      '<polygon points="' + (cx - radius * 0.72) + ',' + (cy + radius * 0.62) + ' ' +
-      (cx + radius * 0.72) + ',' + (cy + radius * 0.62) + ' ' + cx + ',' + h + '" fill="#' + color + '"/>' +
-      '<circle cx="' + cx + '" cy="' + cy + '" r="' + (radius + border) + '" fill="#fff"/>' +
-      '<circle cx="' + cx + '" cy="' + cy + '" r="' + radius + '" fill="#' + color + '"/>' +
-      '<circle cx="' + cx + '" cy="' + cy + '" r="' + (radius * 0.7) + '" fill="#fff"/>' +
-      '</svg>';
-
-    return L.divIcon({
-      html: svg,
-      className: 'pin-preview',
-      iconSize: [w * s, h * s],
-      iconAnchor: [w * s / 2, h * s]
+  /** Marker disegnato dallo stesso elenco di figure usato da MarkerShapes.php. */
+  function markerSvg(look, k) {
+    var shape = CFG.markerShapes[look.shape];
+    var box = shape.box, w = box[2] - box[0], h = box[3] - box[1];
+    var svg = '<svg width="' + (w * k) + '" height="' + (h * k) + '" viewBox="' + [box[0], box[1], w, h].join(' ') + '">';
+    shape.parts.forEach(function (p) {
+      var fill = '#' + (p.f === 'c' ? look.color : p.f);
+      svg += p.t === 'c'
+        ? '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + p.r + '" fill="' + fill + '"/>'
+        : '<polygon points="' + p.p.join(' ') + '" fill="' + fill + '"' +
+          (p.s ? ' stroke="' + fill + '" stroke-width="' + (p.s * 2) + '" stroke-linejoin="round"' : '') + '/>';
     });
+    return svg + '</svg>';
+  }
+
+  function markerIcon(look, k) {
+    var box = CFG.markerShapes[look.shape].box;
+    k *= look.size;
+    return L.divIcon({
+      html: markerSvg(look, k),
+      className: 'pin-preview',
+      iconSize: [(box[2] - box[0]) * k, (box[3] - box[1]) * k],
+      iconAnchor: [-box[0] * k, -box[1] * k]
+    });
+  }
+
+  /** Aspetto scelto nel pannello: vale per i nuovi marker e per quello al centro. */
+  function currentLook() {
+    return { shape: state.markerShape, color: state.markerColor, size: state.markerSize };
+  }
+
+  /** Aspetto letto da un link; quelli salvati in passato non lo indicano. */
+  function parseLook(shape, color, size) {
+    var n = parseFloat(size);
+    return {
+      shape: Object.prototype.hasOwnProperty.call(CFG.markerShapes, shape) ? shape : CFG.markerLegacy,
+      color: /^[0-9a-f]{6}$/i.test(color || '') ? color.toUpperCase() : MARKER_COLORS[0],
+      size: isNaN(n) ? 1 : Math.max(+$('markerSize').min, Math.min(+$('markerSize').max, n))
+    };
   }
 
   function setBox(el, x, y, w, h) {
@@ -422,12 +438,15 @@
     if (state.scaleBar) { p.set('sb', 1); }
     if (state.northArrow) { p.set('na', 1); }
     if (state.centerMarker) { p.set('cm', 1); }
+    if (state.centerMarker || state.markers.length) {
+      p.set('ms', [state.markerShape, state.markerColor, state.markerSize].join(','));
+    }
     if (state.worldFile) { p.set('wf', 1); }
     if (state.attributionScale !== 1) { p.set('as', state.attributionScale); }
     if (state.title) { p.set('t', state.title); }
     if (state.subtitle) { p.set('st', state.subtitle); }
     if (state.markers.length) {
-      p.set('m', state.markers.map(function (m) { return m.lat.toFixed(5) + ',' + m.lng.toFixed(5); }).join(';'));
+      p.set('m', state.markers.map(function (m) { return [m.lat.toFixed(5), m.lng.toFixed(5), m.shape, m.color, m.size].join(','); }).join(';'));
     }
     history.replaceState(null, '', '#' + p.toString());
   }
@@ -452,6 +471,13 @@
     state.scaleBar = p.get('sb') === '1';
     state.northArrow = p.get('na') === '1';
     state.centerMarker = p.get('cm') === '1';
+    if (p.get('ms') || state.centerMarker) {
+      var ms = (p.get('ms') || '').split(',');
+      var look = parseLook(ms[0], ms[1], ms[2]);
+      state.markerShape = look.shape;
+      state.markerColor = look.color;
+      state.markerSize = look.size;
+    }
     state.worldFile = p.get('wf') === '1';
     state.attributionScale = num('as', 1);
     state.title = p.get('t') || '';
@@ -459,7 +485,7 @@
     if (p.get('m')) {
       state.markers = p.get('m').split(';').map(function (pair) {
         var xy = pair.split(',');
-        return { lat: parseFloat(xy[0]), lng: parseFloat(xy[1]), color: 'E5322D' };
+        return Object.assign({ lat: parseFloat(xy[0]), lng: parseFloat(xy[1]) }, parseLook(xy[2], xy[3], xy[4]));
       }).filter(function (m) { return !isNaN(m.lat) && !isNaN(m.lng); });
     }
     ratio = state.width / state.height;
@@ -477,11 +503,12 @@
 
     // Il marker centrale non e' nella lista: lo aggiunge il server al volo.
     if (state.centerMarker) {
-      all.push({ lat: state.lat, lng: state.lng, color: 'E5322D' });
+      all.push(Object.assign({ lat: state.lat, lng: state.lng }, currentLook()));
     }
 
-    all.forEach(function (m) {
-      L.marker([m.lat, m.lng], { icon: pinIcon(m.color, s, ui), interactive: false }).addTo(markerGroup);
+    // Sull'immagine i marker si sovrappongono nell'ordine dell'elenco.
+    all.forEach(function (m, i) {
+      L.marker([m.lat, m.lng], { icon: markerIcon(m, s * ui), interactive: false, zIndexOffset: i * 10000 }).addTo(markerGroup);
     });
   }
 
@@ -508,6 +535,7 @@
     $('scaleBar').checked = state.scaleBar;
     $('northArrow').checked = state.northArrow;
     $('centerMarker').checked = state.centerMarker;
+    syncMarkerPicker();
     $('worldFile').checked = state.worldFile;
     $('lockRatio').checked = state.lockRatio;
     $('title').value = state.title;
@@ -575,6 +603,59 @@
       });
       box.appendChild(b);
     });
+  }
+
+  function buildMarkerPicker() {
+    Object.keys(CFG.markerShapes).forEach(function (id) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.shape = id;
+      b.title = CFG.markerShapes[id].label;
+      b.setAttribute('aria-label', b.title);
+      b.addEventListener('click', function () { state.markerShape = id; markerLookChanged(); });
+      $('markerShapes').appendChild(b);
+    });
+
+    MARKER_COLORS.forEach(function (c) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.color = c;
+      b.style.background = '#' + c;
+      b.setAttribute('aria-label', '#' + c);
+      b.addEventListener('click', function () { state.markerColor = c; markerLookChanged(); });
+      $('markerColors').insertBefore(b, $('markerColor'));
+    });
+
+    $('markerColor').addEventListener('input', function () {
+      state.markerColor = this.value.slice(1).toUpperCase();
+      markerLookChanged();
+    });
+    $('markerSize').addEventListener('input', function () {
+      state.markerSize = +this.value;
+      markerLookChanged();
+    });
+  }
+
+  function markerLookChanged() {
+    syncMarkerPicker();
+    redrawMarkers();
+    writeHash();
+  }
+
+  function syncMarkerPicker() {
+    Array.prototype.forEach.call($('markerShapes').children, function (b) {
+      var on = b.dataset.shape === state.markerShape;
+      var box = CFG.markerShapes[b.dataset.shape].box;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on);
+      b.innerHTML = markerSvg({ shape: b.dataset.shape, color: state.markerColor }, 36 / Math.max(box[2] - box[0], box[3] - box[1]));
+    });
+    Array.prototype.forEach.call($('markerColors').querySelectorAll('button'), function (b) {
+      b.classList.toggle('on', b.dataset.color === state.markerColor);
+    });
+    $('markerColor').value = '#' + state.markerColor.toLowerCase();
+    $('markerSize').value = state.markerSize;
+    $('markerSizeVal').textContent = num(state.markerSize, 1) + 'x';
   }
 
   function setZoom(z) {
@@ -973,6 +1054,7 @@
     readHash();
     buildProviderSelects();
     buildPresets();
+    buildMarkerPicker();
     setupSearch();
     bindEvents();
     syncControls();
@@ -1038,7 +1120,7 @@
 
     map.on('click', function (e) {
       if (!$('markerMode').checked) { return; }
-      state.markers.push({ lat: e.latlng.lat, lng: e.latlng.lng, color: 'E5322D' });
+      state.markers.push(Object.assign({ lat: e.latlng.lat, lng: e.latlng.lng }, currentLook()));
       redrawMarkers();
       writeHash();
     });

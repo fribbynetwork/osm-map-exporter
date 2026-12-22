@@ -112,19 +112,31 @@ class ExportRequest
             $r->markers[] = [
                 'lat'   => self::clampFloat($m['lat'], -85.05112878, 85.05112878),
                 'lng'   => self::wrapLng((float) $m['lng']),
-                'color' => \preg_match('/^#?[0-9a-fA-F]{6}$/', (string) ($m['color'] ?? '')) ? \ltrim($m['color'], '#') : 'E5322D',
-            ];
+            ] + self::markerLook($m['shape'] ?? null, $m['color'] ?? null, $m['size'] ?? null);
             if (\count($r->markers) >= 50) {
                 break;
             }
         }
         if ($r->centerMarker) {
-            $r->markers[] = ['lat' => $r->lat, 'lng' => $r->lng, 'color' => 'E5322D'];
+            $r->markers[] = ['lat' => $r->lat, 'lng' => $r->lng]
+                + self::markerLook($in['markerShape'] ?? null, $in['markerColor'] ?? null, $in['markerSize'] ?? null);
         }
 
         $r->resolveRenderPlan();
 
         return $r;
+    }
+
+    /** Aspetto di un marker, con i valori di sempre al posto di quelli mancanti o non validi. */
+    private static function markerLook(mixed $shape, mixed $color, mixed $size): array
+    {
+        $color = \is_string($color) ? \ltrim($color, '#') : '';
+
+        return [
+            'shape' => \is_string($shape) && MarkerShapes::exists($shape) ? $shape : MarkerShapes::LEGACY,
+            'color' => \preg_match('/^[0-9a-fA-F]{6}$/', $color) ? $color : MarkerShapes::DEFAULT_COLOR,
+            'size'  => self::clampFloat($size ?? 1, MarkerShapes::SIZE_MIN, MarkerShapes::SIZE_MAX),
+        ];
     }
 
     /**
